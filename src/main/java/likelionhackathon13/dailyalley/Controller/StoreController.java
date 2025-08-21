@@ -1,5 +1,6 @@
 package likelionhackathon13.dailyalley.Controller;
 
+import io.swagger.v3.oas.annotations.Operation;
 import likelionhackathon13.dailyalley.Dto.StoreDto;
 import likelionhackathon13.dailyalley.Dto.snsDto;
 import likelionhackathon13.dailyalley.Exception.DuplicateIdException;
@@ -18,6 +19,10 @@ import java.util.Map;
 public class StoreController {
     private final StoreService storeService;
 
+    @Operation(
+            summary = "가게 정보 DB 저장 API",
+            description = "name: 가게 이름, type: 가게 업종, location: 가게 위치, descript: 가게 설명 /// storeId: 가게 고유 Id"
+    )
     @PostMapping("/store")
     public ResponseEntity<?> storeinfopost(@RequestBody StoreDto dto) {
         try {
@@ -27,6 +32,10 @@ public class StoreController {
         }
     }
 
+    @Operation(
+            summary = "가게 정보 DB 조회 API",
+            description = "name: 가게 이름, type: 가게 업종, location: 가게 위치, descript: 가게 설명 /// storeId: 가게 고유 Id"
+    )
     @GetMapping("/store")
     public ResponseEntity<?> storeinfoget(@RequestParam Long store_id) {
         try {
