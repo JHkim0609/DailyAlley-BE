@@ -1,14 +1,9 @@
 package likelionhackathon13.dailyalley.Service;
 
-import jakarta.persistence.EntityManager;
 import likelionhackathon13.dailyalley.Dto.StoreDto;
-import likelionhackathon13.dailyalley.Dto.snsDto;
 import likelionhackathon13.dailyalley.Entity.StoreEntity;
-import likelionhackathon13.dailyalley.Entity.snsEntity;
-import likelionhackathon13.dailyalley.Exception.DuplicateIdException;
 import likelionhackathon13.dailyalley.Exception.NotExistenceException;
 import likelionhackathon13.dailyalley.Repository.StoreRepository;
-import likelionhackathon13.dailyalley.Repository.snsRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -19,8 +14,6 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class StoreService {
     private final StoreRepository storeRepository;
-    private final snsRepository snsRepository;
-    private final AES256 aes256;
 
     public long write(StoreDto dto){
         try {
@@ -38,7 +31,6 @@ public class StoreService {
         } catch(Exception e) {
             throw new RuntimeException();
         }
-
     }
 
     public StoreDto findById(Long id) {
@@ -47,20 +39,5 @@ public class StoreService {
         StoreDto dto = new StoreDto();
         dto.entitytodto(temp.get());
         return dto;
-    }
-
-    public void snswrite(snsDto dto) throws Exception {
-        Optional<snsEntity> temp = snsRepository.findById(dto.getSnsId());
-        if (temp.isPresent()) throw new DuplicateIdException();
-        snsEntity entity = snsEntity
-                .builder()
-                .storeId(dto.getStoreId())
-                .snsId(dto.getSnsId())
-                .password(aes256.encrypt(dto.getPassword()))
-                .type(dto.getType())
-                .created_date(LocalDateTime.now())
-                .modify_date(LocalDateTime.now())
-                .build();
-        snsRepository.save(entity);
     }
 }

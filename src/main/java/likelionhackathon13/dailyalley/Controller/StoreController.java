@@ -2,12 +2,9 @@ package likelionhackathon13.dailyalley.Controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import likelionhackathon13.dailyalley.Dto.StoreDto;
-import likelionhackathon13.dailyalley.Dto.snsDto;
-import likelionhackathon13.dailyalley.Exception.DuplicateIdException;
 import likelionhackathon13.dailyalley.Exception.NotExistenceException;
 import likelionhackathon13.dailyalley.Service.StoreService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.boot.autoconfigure.graphql.GraphQlProperties;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -43,18 +40,6 @@ public class StoreController {
         } catch (NotExistenceException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("message", e.getMessage()));
         } catch (RuntimeException e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("message", "서버에서 불가피한 문제가 생겼습니다."));
-        }
-    }
-
-    @PostMapping("/sns")
-    public ResponseEntity<?> snsinfopost(@RequestBody snsDto dto) {
-        try {
-            storeService.snswrite(dto);
-            return ResponseEntity.ok(Map.of("message", "입력 성공"));
-        } catch (DuplicateIdException e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("message", e.getMessage()));
-        } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("message", "서버에서 불가피한 문제가 생겼습니다."));
         }
     }
