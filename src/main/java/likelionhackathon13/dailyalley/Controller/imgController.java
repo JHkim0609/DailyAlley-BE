@@ -3,6 +3,7 @@ package likelionhackathon13.dailyalley.Controller;
 import io.minio.GetPresignedObjectUrlArgs;
 import io.minio.MinioClient;
 import io.minio.http.Method;
+import io.swagger.v3.oas.annotations.Operation;
 import likelionhackathon13.dailyalley.Exception.DuplicatenameException;
 import likelionhackathon13.dailyalley.Exception.NotExistenceException;
 import likelionhackathon13.dailyalley.Exception.NotExistencenameException;
@@ -22,6 +23,10 @@ public class imgController {
     private final imgService imgService;
     private MinioClient minioClient;
 
+    @Operation(
+            summary = "이미지 업로드 url 신청",
+            description = "storeId: 가게 고유 번호, name: 이미지 이름 /// 저장할 이름에 확장자 있어야 합니다.jpg, .png등"
+    )
     @GetMapping("/putimg")
     public ResponseEntity<?> uploadimg(@RequestParam long storeId, String name) {
         try{
@@ -35,6 +40,10 @@ public class imgController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("message", e.getMessage()));
         }
     }
+    @Operation(
+            summary = "이미지 업로드 url 신청",
+            description = "storeId: 가게 고유 번호, name: 이미지 이름 /// 조회할 이름에 확장자 있어야 합니다.jpg, .png등"
+    )
     @GetMapping("/getimg")
     public ResponseEntity<?> downloadimg(@RequestParam long storeId, String name) {
         try {
