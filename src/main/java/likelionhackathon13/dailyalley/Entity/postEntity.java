@@ -2,6 +2,7 @@ package likelionhackathon13.dailyalley.Entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -15,12 +16,13 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 public class postEntity {
+    @Id
     private Long storeId;
     private String info;
     private String hashtag;
     private String tag;
     @Column(columnDefinition = "TEXT", nullable = true)
     private String body;
-    private LocalDateTime created_date;
-    private LocalDateTime modify_date;
+    private LocalDateTime createdDate;
+    private LocalDateTime modifyDate;
 }

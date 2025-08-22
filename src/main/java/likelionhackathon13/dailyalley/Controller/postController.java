@@ -27,7 +27,7 @@ public class postController {
             return ResponseEntity.ok(Map.of("message", "입력성공"));
         } catch(NotExistenceException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("message", e.getMessage()));
-        } catch (RuntimeException e) {
+        } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("message", "서버에서 불가피한 문제가 생겼습니다."));
         }
     }

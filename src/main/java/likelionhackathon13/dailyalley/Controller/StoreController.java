@@ -34,9 +34,9 @@ public class StoreController {
             description = "name: 가게 이름, type: 가게 업종, location: 가게 위치, descript: 가게 설명 /// storeId: 가게 고유 Id"
     )
     @GetMapping("/store")
-    public ResponseEntity<?> storeinfoget(@RequestParam Long store_id) {
+    public ResponseEntity<?> storeinfoget(@RequestParam Long storeId) {
         try {
-            return ResponseEntity.ok(storeService.findById(store_id));
+            return ResponseEntity.ok(storeService.findById(storeId));
         } catch (NotExistenceException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("message", e.getMessage()));
         } catch (RuntimeException e) {
