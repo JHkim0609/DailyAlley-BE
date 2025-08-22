@@ -18,7 +18,6 @@ public class AES256 {
         this.key = key;
         this.iv = key.substring(0, 16);
     }
-
     public String encrypt(String text) throws Exception {
         Cipher cipher = Cipher.getInstance(alg);
         SecretKeySpec keySpec = new SecretKeySpec(key.getBytes(), "AES");

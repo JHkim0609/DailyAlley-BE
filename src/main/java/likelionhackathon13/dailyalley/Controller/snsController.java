@@ -16,7 +16,7 @@ import java.util.Map;
 @RestController
 @RequiredArgsConstructor
 public class snsController {
-    snsService snsService;
+    private final snsService snsService;
     @Operation(
             summary = "sns 계정 정보 DB 저장 API",
             description = "storeId: 가게 고유 Id, snsId: sns 계정 아이디, password: sns 계정 비밀번호, type: 네이버 인지 인스타인지"
@@ -28,7 +28,7 @@ public class snsController {
             return ResponseEntity.ok(Map.of("message", "입력 성공"));
         } catch (DuplicateIdException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("message", e.getMessage()));
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("message", "서버에서 불가피한 문제가 생겼습니다."));
         }
     }
