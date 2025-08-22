@@ -15,8 +15,8 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 public class snsEntity {
-    @Id
     private Long storeId;
+    @Id
     private String snsId;
     private String password;
     private String type;
