@@ -1,6 +1,7 @@
 package likelionhackathon13.dailyalley.Entity;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -14,6 +15,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 public class snsEntity {
+    @Id
     private Long storeId;
     private String snsId;
     private String password;
