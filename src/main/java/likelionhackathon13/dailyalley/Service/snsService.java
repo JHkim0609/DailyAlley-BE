@@ -16,18 +16,23 @@ public class snsService {
     private final snsRepository snsRepository;
     private final AES256 aes256;
 
-    public void snswrite(snsDto dto) throws Exception {
+    public void snswrite(snsDto dto) {
         Optional<snsEntity> temp = snsRepository.findById(dto.getSnsId());
         if (temp.isPresent()) throw new DuplicateIdException();
-        snsEntity entity = snsEntity
-                .builder()
-                .storeId(dto.getStoreId())
-                .snsId(dto.getSnsId())
-                .password(aes256.encrypt(dto.getPassword()))
-                .type(dto.getType())
-                .created_date(LocalDateTime.now())
-                .modify_date(LocalDateTime.now())
-                .build();
-        snsRepository.save(entity);
+        try{
+            snsEntity entity = snsEntity
+                    .builder()
+                    .storeId(dto.getStoreId())
+                    .snsId(dto.getSnsId())
+                    .password(aes256.encrypt(dto.getPassword()))
+                    .type(dto.getType())
+                    .created_date(LocalDateTime.now())
+                    .modify_date(LocalDateTime.now())
+                    .build();
+            snsRepository.save(entity);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
     }
 }
