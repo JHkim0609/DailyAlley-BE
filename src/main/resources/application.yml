@@ -25,3 +25,13 @@ spring:
       hibernate:
         dialect: org.hibernate.dialect.MySQL8Dialect
         format_sql: true
+
+minio:
+  url: ${minio.url}
+  dir:
+    image: ${minio.dir}
+  bucket:
+    name: ${minio.bucket}
+  access:
+    name: ${minio.id}
+    secret: ${minio.pw}
