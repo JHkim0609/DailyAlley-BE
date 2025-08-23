@@ -1,7 +1,12 @@
 package likelionhackathon13.dailyalley.domain.selenium.service;
 
 import io.github.bonigarcia.wdm.WebDriverManager;
+import likelionhackathon13.dailyalley.Entity.snsEntity;
+import likelionhackathon13.dailyalley.Repository.snsRepository;
+import likelionhackathon13.dailyalley.Service.AES256;
 import likelionhackathon13.dailyalley.domain.selenium.util.SeleniumUtil;
+import likelionhackathon13.dailyalley.global.exception.custom.SeleniumException;
+import likelionhackathon13.dailyalley.global.exception.error.ErrorCode;
 import lombok.RequiredArgsConstructor;
 import org.openqa.selenium.*;
 import org.openqa.selenium.chrome.ChromeDriver;
@@ -21,33 +26,33 @@ import java.util.stream.Collectors;
 public class NaverBlogService {
 
     private final SeleniumUtil seleniumUtil;
-
-    @Value("${account.naver.id}")
-    private String naverId;
-    @Value("${account.naver.pw}")
-    private String naverPw;
+    private final snsRepository snsRepository;
+    private final AES256 aes256;
 
     private WebDriver driver;
 
-    public Map<String, String> uploadPost(String title, String content) {
+    public Map<String, String> uploadPost(Long storeId, String title, String content) {
+
+        snsEntity snsEntity = snsRepository.findByStoreId(storeId)
+                .orElseThrow(() -> new SeleniumException(ErrorCode.RESOURCE_NOT_FOUND, "snsEntity not found"));
+        String naverId = snsEntity.getSnsId();
+
+        String naverPw = "";
+        try {
+            naverPw = aes256.decrypt(snsEntity.getPassword());
+        } catch (Exception e) {
+            throw new SeleniumException(ErrorCode.DECRYPTION_ERROR);
+        }
+
         // WebDriverManager를 사용해 OS에 맞는 ChromeDriver 자동 설정
         WebDriverManager.chromedriver().setup();
-        // ChromeDriver가 아닌 ChromiumDriver를 사용하도록 명시합니다.
-        //WebDriverManager.chromiumdriver().browserVersion("139.0.7258.127").setup();
 
         ChromeOptions options = new ChromeOptions();
 
-        // Ubuntu, Debian12 (리눅스) 환경 고려:
-        // GUI가 없는 서버 환경에서는 --headless=new 모드 필수
-        options.addArguments("--headless=new");
+        //options.addArguments("--headless=new");
         options.addArguments("--no-sandbox");
         options.addArguments("--disable-dev-shm-usage");
-        options.addArguments("--disable-gpu"); // GPU 가속 비활성화 (서버 환경)
-
-        // Chromium 실행 경로를 명시적으로 지정
-        // 이 경로는 'which chromium-browser' 명령어를 통해 확인할 수 있습니다.
-        // 일반적으로 /usr/bin/chromium-browser 입니다.
-        //options.setBinary("/usr/bin/chromium-browser");
+        options.addArguments("--disable-gpu");
 
         driver = new ChromeDriver(options);
         WebDriverWait wait;
@@ -173,18 +178,6 @@ public class NaverBlogService {
             actions2.perform();
             seleniumUtil.shortDelay(0.2, 1.0);
 
-            //Thread.sleep((long) (300.0*1000));
-
-//            //            // ⭐ 추가된 대기 로직: 제목 입력 전에 팝업이 사라질 때까지 기다림
-//            try {
-//                // 'se-popup-dim' 클래스를 가진 요소가 화면에서 사라질 때까지 최대 10초 대기
-//                wait.until(ExpectedConditions.invisibilityOfElementLocated(By.xpath("//div[contains(@class, 'se-popup-dim')]")));
-//                //Thread.sleep(600000);
-//            } catch (TimeoutException e) {
-//                // 팝업이 사라지지 않아도 다음 로직 진행 (간헐적 오류 방지)
-//                System.err.println("팝업 레이어가 사라지지 않았습니다. 다음 단계로 진행합니다.");
-//            }
-
             // "도움말" 팝업이 나타나는지 확인하고 닫기
             try {
                 // 도움말 패널이 나타날 때까지 최대 5초 대기
@@ -227,7 +220,7 @@ public class NaverBlogService {
             new WebDriverWait(driver, Duration.ofSeconds(20)).until(ExpectedConditions.not(ExpectedConditions.urlToBe(originalUrl)));
 
             String returnUrl = driver.getCurrentUrl();
-            System.out.println("\n🎉 블로그 글 발행 요청 완료!");
+            System.out.println("\n블로그 글 발행 요청 완료!");
             System.out.println("발행된 블로그 URL: " + returnUrl);
 
             return Map.of("upload-url", returnUrl);

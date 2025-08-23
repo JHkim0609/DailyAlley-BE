@@ -1,6 +1,7 @@
 package likelionhackathon13.dailyalley.domain.selenium.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
+import jakarta.validation.Valid;
 import likelionhackathon13.dailyalley.domain.selenium.dto.UploadNaverBlogRequest;
 import likelionhackathon13.dailyalley.domain.selenium.service.NaverBlogService;
 import likelionhackathon13.dailyalley.global.exception.custom.ApiException;
@@ -26,15 +27,9 @@ public class NaverBlogController {
                     "ex. content: 업로드 테스트 content\\n귀여운 강아지 사진 첨부\\nhttps://image.utoimage.com/preview/cp872722/2022/12/202212008462_500.jpg\\n3번째줄"
     )
     @PostMapping("/upload")
-    public ResponseEntity<SuccessResponse<Map<String, String>>> uploadBlogPost(@RequestBody UploadNaverBlogRequest request) {
+    public ResponseEntity<SuccessResponse<Map<String, String>>> uploadBlogPost(@Valid @RequestBody UploadNaverBlogRequest request) {
 
-            String title = request.getTitle();
-            String content = request.getContent();
-            if (title == null || content == null) {
-                throw new ApiException(ErrorCode.BAD_REQUEST, "Title and content must be provided.");
-            }
-
-            Map<String, String> publishedUrl = naverBlogService.uploadPost(title, content);
+            Map<String, String> publishedUrl = naverBlogService.uploadPost(request.getStoreId(), request.getTitle(), request.getContent());
             return ResponseEntity.ok(SuccessResponse.ok(publishedUrl));
     }
 }
