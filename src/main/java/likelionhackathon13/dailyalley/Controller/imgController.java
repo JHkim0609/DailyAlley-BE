@@ -67,10 +67,10 @@ public class imgController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("message", "서버에서 불가피한 문제가 생겼습니다."));
         }
     }
-    @GetMapping("/getimg/url")
-    public ResponseEntity<?> getimgfurl(@RequestParam String url) {
+    @PostMapping("/getimg/url")
+    public ResponseEntity<?> getimgfurl(@RequestBody Map<String, String> body) {
         try {
-            return ResponseEntity.ok(Map.of("name", imgService.getimgfurl(url)));
+            return ResponseEntity.ok(Map.of("name", imgService.getimgfurl(body.get("url"))));
         } catch (NotExistencenameException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("message", e.getMessage()));
         } catch (Exception e) {
