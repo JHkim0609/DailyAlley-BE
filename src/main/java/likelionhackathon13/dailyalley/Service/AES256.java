@@ -27,11 +27,12 @@ public class AES256 {
         byte[] encrypted = cipher.doFinal(text.getBytes("UTF-8"));
         return Base64.getEncoder().encodeToString(encrypted);
     }
+
     public String decrypt(String ciphertext) throws Exception {
         Cipher cipher = Cipher.getInstance(alg);
         SecretKeySpec keySpec = new SecretKeySpec(key.getBytes(), "AES");
         IvParameterSpec ivParameterSpec = new IvParameterSpec(iv.getBytes());
-        cipher.init(Cipher.ENCRYPT_MODE, keySpec, ivParameterSpec);
+        cipher.init(Cipher.DECRYPT_MODE, keySpec, ivParameterSpec);
 
         byte[] decodedBytes = Base64.getDecoder().decode(ciphertext);
         byte[] decrypted = cipher.doFinal(decodedBytes);
