@@ -2,7 +2,6 @@ package likelionhackathon13.dailyalley.Controller;
 
 import io.minio.MinioClient;
 import io.swagger.v3.oas.annotations.Operation;
-import likelionhackathon13.dailyalley.Dto.imgDto;
 import likelionhackathon13.dailyalley.Exception.DuplicatenameException;
 import likelionhackathon13.dailyalley.Exception.NotExistenceException;
 import likelionhackathon13.dailyalley.Exception.NotExistencenameException;
@@ -12,7 +11,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -67,6 +65,10 @@ public class imgController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("message", "서버에서 불가피한 문제가 생겼습니다."));
         }
     }
+    @Operation(
+            summary = "이미지 url로 이름조회",
+            description = "body는 url : \"String\" 형태, name: 이미지 이름 /// 조회 할 이름은 1_temp.jpg 처럼 name 앞에 storeId가 붙어있습니다. 이게 파일 이름입니다."
+    )
     @PostMapping("/getimg/url")
     public ResponseEntity<?> getimgfurl(@RequestBody Map<String, String> body) {
         try {
