@@ -11,14 +11,7 @@ import org.springframework.context.annotation.Configuration;
 
 // http://localhost:8080/swagger-ui/index.html
 @OpenAPIDefinition(
-        info = @Info(title = "youcandoittoo API", version = "v1"),
-        security = @SecurityRequirement(name = "bearerAuth")
-)
-@SecurityScheme(
-        name = "bearerAuth",
-        type = SecuritySchemeType.HTTP,
-        scheme = "bearer",
-        bearerFormat = "JWT"
+        info = @Info(title = "DailyAlley API", version = "v1")
 )
 @Configuration
 public class SwaggerConfig {
