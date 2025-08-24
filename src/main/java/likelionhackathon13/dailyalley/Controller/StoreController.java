@@ -2,6 +2,7 @@ package likelionhackathon13.dailyalley.Controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import likelionhackathon13.dailyalley.Dto.StoreDto;
+import likelionhackathon13.dailyalley.Dto.contentsDto;
 import likelionhackathon13.dailyalley.Exception.NotExistenceException;
 import likelionhackathon13.dailyalley.Service.StoreService;
 import lombok.RequiredArgsConstructor;
@@ -36,10 +37,25 @@ public class StoreController {
     @GetMapping("/store")
     public ResponseEntity<?> storeinfoget(@RequestParam Long storeId) {
         try {
-            return ResponseEntity.ok(storeService.findById(storeId));
+            return ResponseEntity.ok(Map.of("url", storeService.findById(storeId)));
         } catch (NotExistenceException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("message", e.getMessage()));
         } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("message", "서버에서 불가피한 문제가 생겼습니다."));
+        }
+    }
+    @Operation(
+            summary = "contents 느낌 저장 API",
+            description = "storeId: 가게 고유번호, picFeel: 사진 느낌, postFeel: 게시물 느낌 ///"
+    )
+    @PostMapping("/contents")
+    public ResponseEntity<?> contents(@RequestBody contentsDto dto) {
+        try {
+            storeService.contents(dto);
+            return ResponseEntity.ok(Map.of("message", "입력성공"));
+        } catch (NotExistenceException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("message", e.getMessage()));
+        } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("message", "서버에서 불가피한 문제가 생겼습니다."));
         }
     }

@@ -23,6 +23,8 @@ public class StoreEntity {
     private String location;
     @Column(columnDefinition = "TEXT")
     private String descript;
+    private String picFeel;
+    private String postFeel;
     private LocalDateTime created_date;
     private LocalDateTime modify_date;
 }
