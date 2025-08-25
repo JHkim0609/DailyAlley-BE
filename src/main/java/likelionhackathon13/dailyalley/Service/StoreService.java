@@ -60,6 +60,7 @@ public class StoreService {
         Optional<StoreEntity> temp = storeRepository.findById(storeId);
         if(temp.isEmpty()) throw new NotExistenceException();
         contentsDto dto = new contentsDto();
+        dto.setStoreId(storeId);
         dto.setPicFeel(temp.get().getPicFeel());
         dto.setPostFeel(temp.get().getPostFeel());
         return dto;
