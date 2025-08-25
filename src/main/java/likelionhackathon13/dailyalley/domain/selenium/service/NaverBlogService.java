@@ -49,7 +49,7 @@ public class NaverBlogService {
 
         ChromeOptions options = new ChromeOptions();
 
-        options.addArguments("--headless=new");
+        //options.addArguments("--headless=new");
         options.addArguments("--no-sandbox");
         options.addArguments("--disable-dev-shm-usage");
         options.addArguments("--disable-gpu");
@@ -58,41 +58,42 @@ public class NaverBlogService {
         WebDriverWait wait;
 
         try {
-            System.out.println("네이버 로그인 페이지로 이동합니다...");
+            System.out.println("naver login page connect...");
             driver.get("https://nid.naver.com/nidlogin.login");
-            wait = new WebDriverWait(driver, Duration.ofSeconds(4));
+            wait = new WebDriverWait(driver, Duration.ofSeconds(20));
 
             // 아이디 입력
             WebElement idField = wait.until(ExpectedConditions.presenceOfElementLocated(By.id("id")));
             ((JavascriptExecutor) driver).executeScript("arguments[0].value = arguments[1];", idField, naverId);
-            System.out.println("아이디 입력 완료");
+            System.out.println("successful id input");
 
             // 비밀번호 입력
             WebElement pwField = wait.until(ExpectedConditions.presenceOfElementLocated(By.id("pw")));
             ((JavascriptExecutor) driver).executeScript("arguments[0].value = arguments[1];", pwField, naverPw);
-            System.out.println("비밀번호 입력 완료");
+            System.out.println("successful pw input");
 
             // 로그인 버튼 클릭
             wait.until(ExpectedConditions.elementToBeClickable(By.id("log.login"))).click();
-            System.out.println("로그인 버튼 클릭");
+            System.out.println("login button click");
+
 
             // 로그인 성공 대기
             wait.until(driver -> !driver.getCurrentUrl().contains("nidlogin"));
-            System.out.println("로그인 OK");
+            System.out.println("login OK");
 
             // ===== 글쓰기 진입 =====
             String blogId = naverId;
             String writeUrl = String.format("https://blog.naver.com/%s?Redirect=Write", blogId);
-            System.out.println("\n블로그 글쓰기 페이지로 이동: " + writeUrl);
+            System.out.println("\nblog input page connect: " + writeUrl);
             driver.get(writeUrl);
             seleniumUtil.shortDelay(0.2, 1.0);
 
-            System.out.println("에디터 프레임 진입 시도...");
+            System.out.println("editor fraim connecting...");
             driver.switchTo().defaultContent();
             try {
                 wait.until(ExpectedConditions.frameToBeAvailableAndSwitchToIt(By.id("mainFrame")));
             } catch (TimeoutException e) {
-                throw new IllegalStateException("에디터 프레임 진입 실패");
+                throw new IllegalStateException("editor fraim failed");
             }
             seleniumUtil.shortDelay(0.2, 0.4);
 
@@ -104,7 +105,7 @@ public class NaverBlogService {
                 // 팝업 컨테이너 요소가 나타날 때까지 최대 5초 대기
                 WebElement popup = wait.until(ExpectedConditions.presenceOfElementLocated(By.xpath("//div[contains(@class, 'se-popup-container') and .//strong[normalize-space()='작성 중인 글이 있습니다.']]")));
 
-                System.out.println("작성 중인 글 팝업 감지, '취소' 버튼 클릭 시도...");
+                System.out.println("click the 'Cancel' button...");
 
                 // 팝업 내의 '취소' 버튼을 찾아 클릭
                 WebElement cancelButton = popup.findElement(By.xpath(".//button[contains(@class, 'se-popup-button-cancel') and .//span[normalize-space()='취소']]"));
@@ -112,15 +113,15 @@ public class NaverBlogService {
 
                 // 팝업이 사라질 때까지 대기하여 다음 동작에 방해가 없도록 함
                 wait.until(ExpectedConditions.invisibilityOf(popup));
-                System.out.println("'취소' 버튼 클릭 완료, 팝업이 사라졌습니다.");
+                System.out.println("success clicking the 'Cancel' button");
 
             } catch (TimeoutException e) {
                 // 팝업이 나타나지 않은 경우, 예외를 무시하고 정상 흐름을 진행
-                System.out.println("작성 중인 글 팝업이 나타나지 않았습니다. 다음 단계로 진행합니다.");
+                System.out.println("The pop-up for the post.");
             }
 
             // 제목 입력
-            System.out.println("제목 입력...");
+            System.out.println("input title...");
             WebElement titlePlaceholder = wait.until(
                     ExpectedConditions.elementToBeClickable(By.xpath("//div[contains(@class,'se-title-text')]//span[contains(@class,'se-placeholder') and contains(@class,'se-fs32')]"))
             );
@@ -155,7 +156,7 @@ public class NaverBlogService {
             }
 
             // 본문 입력
-            System.out.println("본문 입력(라인 사이에만 줄바꿈)...");
+            System.out.println("input contents...");
             List<String> bodyLines = Arrays.stream(content.split("\\r?\\n"))
                     .filter(Objects::nonNull)
                     .collect(Collectors.toList());
@@ -183,7 +184,7 @@ public class NaverBlogService {
                 // 도움말 패널이 나타날 때까지 최대 5초 대기
                 WebElement helpPanel = wait.until(ExpectedConditions.presenceOfElementLocated(By.xpath("//article[contains(@class, 'se-help-panel')]")));
 
-                System.out.println("도움말 패널 감지, '닫기' 버튼 클릭 시도...");
+                System.out.println("Help panel detection");
 
                 // 패널 내의 닫기 버튼을 찾아 클릭
                 WebElement closeButton = helpPanel.findElement(By.xpath(".//button[contains(@class, 'se-help-panel-close-button')]"));
@@ -191,24 +192,24 @@ public class NaverBlogService {
 
                 // 패널이 사라질 때까지 대기
                 wait.until(ExpectedConditions.invisibilityOf(helpPanel));
-                System.out.println("'닫기' 버튼 클릭 완료, 도움말 패널이 사라졌습니다.");
+                System.out.println("Click the 'Close' button to complete.");
 
             } catch (TimeoutException e) {
                 // 도움말 패널이 나타나지 않은 경우, 예외를 무시하고 정상 흐름을 진행
-                System.out.println("도움말 패널이 나타나지 않았습니다. 다음 단계로 진행합니다.");
+                System.out.println("The help panel did not appear.");
             }
 
 
             // 1차 발행
-            System.out.println("[mainFrame] 1차 발행 클릭...");
+            System.out.println("[mainFrame] Click on the first issue...");
             WebElement firstPublishBtn = wait.until(ExpectedConditions.elementToBeClickable(By.xpath("//span[normalize-space()='발행']/ancestor::button")));
             seleniumUtil.hardClick(driver, firstPublishBtn);
             seleniumUtil.shortDelay(0.4, 0.7);
 
             // 최종 발행
-            System.out.println("최종 발행 버튼 탐색/클릭...");
+            System.out.println("Navigate/click the final publish button...");
             if (!seleniumUtil.clickFinalPublishAnywhere(driver)) {
-                throw new TimeoutException("최종 발행 버튼을 어디서도 찾지 못했습니다.");
+                throw new TimeoutException("I can't find the final publish button anywhere.");
             }
 
             try {
@@ -220,17 +221,17 @@ public class NaverBlogService {
             new WebDriverWait(driver, Duration.ofSeconds(20)).until(ExpectedConditions.not(ExpectedConditions.urlToBe(originalUrl)));
 
             String returnUrl = driver.getCurrentUrl();
-            System.out.println("\n블로그 글 발행 요청 완료!");
-            System.out.println("발행된 블로그 URL: " + returnUrl);
+            System.out.println("\nYour blog post request has been completed!");
+            System.out.println("Published blog URL: " + returnUrl);
 
             return Map.of("upload-url", returnUrl);
 
         } catch (Exception e) {
-            System.err.println("로그인/업로드 중 오류 발생: " + e.getMessage());
-            throw new RuntimeException("블로그 업로드 실패", e);
+            System.err.println("Error occurred while logging in/uploading: " + e.getMessage());
+            throw new RuntimeException(e);
         } finally {
             if (driver != null) {
-                System.out.println("10초 후 종료");
+                System.out.println("End in 10 seconds");
                 SeleniumUtil.shortDelay(0.1, 0.5);
                 driver.quit();
             }
