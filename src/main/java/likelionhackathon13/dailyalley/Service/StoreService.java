@@ -55,4 +55,13 @@ public class StoreService {
         temp.get().setModify_date(LocalDateTime.now());
         storeRepository.save(temp.get());
     }
+
+    public contentsDto getcontents(long storeId) {
+        Optional<StoreEntity> temp = storeRepository.findById(storeId);
+        if(temp.isEmpty()) throw new NotExistenceException();
+        contentsDto dto = new contentsDto();
+        dto.setPicFeel(temp.get().getPicFeel());
+        dto.setPostFeel(temp.get().getPostFeel());
+        return dto;
+    }
 }

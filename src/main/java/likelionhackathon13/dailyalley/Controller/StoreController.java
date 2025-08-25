@@ -59,4 +59,15 @@ public class StoreController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("message", "서버에서 불가피한 문제가 생겼습니다."));
         }
     }
+
+    @GetMapping("/contents")
+    public ResponseEntity<?> contents(@RequestParam long storeId) {
+        try{
+            return ResponseEntity.ok(storeService.getcontents(storeId));
+        } catch (NotExistenceException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("message", e.getMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("message", "서버에서 불가피한 문제가 생겼습니다."));
+        }
+    }
 }
